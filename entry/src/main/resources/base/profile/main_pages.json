@@ -1,0 +1,13 @@
+{
+  "src": [
+    "pages/Index",
+    "Views/MakeNoteView",
+    "Views/AssetDetailView",
+    "Views/BillTypeView",
+    "Views/AddBillTypeView",
+    "Views/BillView",
+    "Views/BillStatistics",
+    "Views/BillTypeStatistics",
+    "Views/AssetStatistics"
+  ]
+}
