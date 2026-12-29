@@ -1,9 +1,8 @@
 import { router } from '@kit.ArkUI';
 import { BillModel} from '../model/BillModel';
 import { AssetModel } from '../model/AssetModel';
-import dbUtil from '../common/utils/DbUtil';
-import { BillInfo, BILL_COLUMNS } from '../common/bean/BillBean';
-import relationalStore from '@ohos.data.relationalStore';
+import { AssetInfo } from '../common/bean/AssetBean';
+import { BillInfo } from '../common/bean/BillBean';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const DOMAIN = 0x0000;
@@ -33,20 +32,18 @@ export struct MainPage {
     const now = new Date();
     this.yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-    let allPredicates: relationalStore.RdbPredicates = new relationalStore.RdbPredicates('Bill');
-    const allBills: BillInfo[] = await dbUtil.queryForList<BillInfo>(allPredicates, BILL_COLUMNS);
-    hilog.info(DOMAIN, 'testTag', 'MainPage: Bill表总数 = %{public}d', allBills.length);
-
-    this.totalIncome = await BillModel.getMonthIncome();
-    this.totalExpense = await BillModel.getMonthExpense();
-    this.balance = await BillModel.getMonthBalance();
-    this.financialStatus = await BillModel.getFinancialStatus();
-    this.largeExpense = await BillModel.getLatestLargeExpense();
+    const bills: BillInfo[] = await BillModel.getMonthBills();
+    this.totalIncome = BillModel.sumIncome(bills);
+    this.totalExpense = BillModel.sumExpense(bills);
+    this.balance = this.totalIncome - this.totalExpense;
+    this.financialStatus = BillModel.calculateFinancialStatus(this.totalIncome, this.totalExpense);
+    this.largeExpense = BillModel.findLatestLargeExpense(bills);
 
     // 加载资产汇总
-    this.totalAssetsValue = await AssetModel.getTotalAssets();
-    this.totalLiabilitiesValue = await AssetModel.getTotalLiabilities();
-    this.netAssetsValue = await AssetModel.getNetAssets();
+    const assets: AssetInfo[] = await AssetModel.getAll();
+    this.totalAssetsValue = AssetModel.sumAssets(assets);
+    this.totalLiabilitiesValue = AssetModel.sumLiabilities(assets);
+    this.netAssetsValue = this.totalAssetsValue - this.totalLiabilitiesValue;
 
     hilog.info(DOMAIN, 'testTag', 'MainPage: 收入=%{public}d, 支出=%{public}d, 结余=%{public}d',
       this.totalIncome, this.totalExpense, this.balance);
