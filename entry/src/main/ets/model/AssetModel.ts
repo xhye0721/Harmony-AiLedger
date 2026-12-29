@@ -35,6 +35,10 @@ export class AssetModel {
   // 获取总资产（type 0-3 的金额之和）
   static async getTotalAssets(): Promise<number> {
     const all = await this.getAll();
+    return this.sumAssets(all);
+  }
+
+  static sumAssets(all: AssetInfo[]): number {
     let total = 0;
     all.forEach(a => {
       if (a.type >= 0 && a.type <= 3) {
@@ -47,6 +51,10 @@ export class AssetModel {
   // 获取总负债（type 4 的金额之和）
   static async getTotalLiabilities(): Promise<number> {
     const all = await this.getAll();
+    return this.sumLiabilities(all);
+  }
+
+  static sumLiabilities(all: AssetInfo[]): number {
     let total = 0;
     all.forEach(a => {
       if (a.type === 4) {

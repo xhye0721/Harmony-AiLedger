@@ -79,6 +79,10 @@ export class BillModel {
   // 获取本月收入总额
   static async getMonthIncome(): Promise<number> {
     const bills = await this.getMonthBills();
+    return this.sumIncome(bills);
+  }
+
+  static sumIncome(bills: BillInfo[]): number {
     let total = 0;
     bills.forEach(bill => {
       if (bill.direction === 1) {
@@ -91,6 +95,10 @@ export class BillModel {
   // 获取本月支出总额
   static async getMonthExpense(): Promise<number> {
     const bills = await this.getMonthBills();
+    return this.sumExpense(bills);
+  }
+
+  static sumExpense(bills: BillInfo[]): number {
     let total = 0;
     bills.forEach(bill => {
       if (bill.direction === 0) {
@@ -110,6 +118,10 @@ export class BillModel {
   // 获取最新一笔大额支出（单笔 > 1000）
   static async getLatestLargeExpense(): Promise<BillInfo | null> {
     const allBills = await this.getMonthBills();
+    return this.findLatestLargeExpense(allBills);
+  }
+
+  static findLatestLargeExpense(allBills: BillInfo[]): BillInfo | null {
     // 过滤出金额 > 1000 的支出
     const largeExpenses = allBills.filter(bill => bill.direction === 0 && bill.amount > 1000);
     if (largeExpenses.length === 0) return null;
@@ -137,7 +149,10 @@ export class BillModel {
   static async getFinancialStatus(): Promise<'healthy' | 'warning'> {
     const income = await this.getMonthIncome();
     const expense = await this.getMonthExpense();
+    return this.calculateFinancialStatus(income, expense);
+  }
 
+  static calculateFinancialStatus(income: number, expense: number): 'healthy' | 'warning' {
     if (income === 0 && expense === 0) return 'healthy';
     if (income === 0) return 'warning';
 
